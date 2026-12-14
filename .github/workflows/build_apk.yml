@@ -1,0 +1,70 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build_apk:
+    name: Build Flutter Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: 'stable'
+          cache: true
+
+      - name: Flutter Version
+        run: flutter --version
+
+      - name: Ensure Android Gradle Wrapper
+        run: |
+          if [ ! -f android/gradlew ]; then
+            mkdir -p /tmp/flutter_wrapper_gen
+            (cd /tmp/flutter_wrapper_gen && flutter create --platforms=android temp_app)
+            cp /tmp/flutter_wrapper_gen/temp_app/android/gradlew android/gradlew
+            cp /tmp/flutter_wrapper_gen/temp_app/android/gradlew.bat android/gradlew.bat
+            mkdir -p android/gradle/wrapper
+            cp /tmp/flutter_wrapper_gen/temp_app/android/gradle/wrapper/gradle-wrapper.jar android/gradle/wrapper/gradle-wrapper.jar
+            chmod +x android/gradlew
+          fi
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Analyze Code
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Rename APK Artifact
+        run: |
+          mkdir -p build/release-apk
+          cp build/app/outputs/flutter-apk/app-release.apk build/release-apk/appmycity-release.apk
+          ls -lh build/release-apk/appmycity-release.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: appmycity-release-apk
+          path: build/release-apk/appmycity-release.apk
+          retention-days: 30
