@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
+  /// فونت فارسی برنامه (وزیرمتن)
+  static const String fontFamily = 'Vazirmatn';
+
   static const Color primaryColor = Color(0xFF0D9488);
   static const Color primaryDark = Color(0xFF0F766E);
   static const Color secondaryColor = Color(0xFFF59E0B);
@@ -22,6 +25,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: surfaceColor,
       appBarTheme: const AppBarTheme(
@@ -34,6 +38,7 @@ class AppTheme {
           color: textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w700,
+          fontFamily: fontFamily,
         ),
       ),
       cardTheme: CardTheme(
@@ -73,9 +78,10 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
+            fontFamily: fontFamily,
           ),
         ),
       ),
@@ -96,10 +102,11 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-        labelStyle: const TextStyle(
+        labelStyle: TextStyle(
           color: textPrimary,
           fontSize: 13,
           fontWeight: FontWeight.w500,
+          fontFamily: fontFamily,
         ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(

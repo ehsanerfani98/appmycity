@@ -7,7 +7,7 @@ class DatabaseHelper {
   DatabaseHelper._internal();
 
   static const _dbName = 'appmycity_offline.db';
-  static const _dbVersion = 1;
+  static const _dbVersion = 2;
 
   Database? _database;
 
@@ -27,7 +27,16 @@ class DatabaseHelper {
         await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
+  }
+
+  /// مهاجرت نسخه‌های قبلی:
+  /// v1 -> v2 : افزودن کامل استان‌ها و شهرهای ایران (۳۱ استان و ۱۴۸۱ شهر)
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await SeedData.refreshProvincesAndCities(db);
+    }
   }
 
   Future<void> _onCreate(Database db, int version) async {
